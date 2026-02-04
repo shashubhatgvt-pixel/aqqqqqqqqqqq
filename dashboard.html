@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SkillSwap Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        /* BODY */
+        body {
+            background: #000000;
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* STATUS BAR */
+        .status-bar {
+            height: 44px;
+            background: #000;
+            padding: 0 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 15px;
+            font-weight: 600;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10000;
+            border-bottom: 1px solid #333;
+        }
+
+        .time {
+            font-size: 17px;
+        }
+
+        /* APP CONTAINER */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #000;
+            position: relative;
+            padding-top: 44px;
+            padding-bottom: 70px;
+        }
+
+        /* HEADER */
+        .app-header {
+            background: #1c1c1e;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2c2c2e;
+            position: sticky;
+            top: 44px;
+            z-index: 999;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .credits-badge {
+            background: #2c2c2e;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #667eea;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            padding: 20px;
+            padding-bottom: 20px;
+            overflow-y: auto;
+            max-height: calc(100vh - 114px);
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .hero-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* PROFILE CARD */
+        .profile-card {
+            background: #1c1c1e;
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid #2c2c2e;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            position: relative;
+            border: 4px solid #1c1c1e;
+        }
+
+        .online-dot {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 16px;
+            height: 16px;
+            background: #34c759;
+            border-radius: 50%;
+            border: 2px solid #1c1c1e;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .profile-skills {
+            color: #8e8e93;
+            font-size: 14px;
+            margin-bottom: 20px;
+            min-height: 20px;
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #8e8e93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* QUICK ACTIONS */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .action-button {
+            background: #1c1c1e;
+            border: 1px solid #2c2c2e;
+            border-radius: 16px;
+            padding: 20px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-button:hover {
+            background: #2c2c2e;
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 44px;
+            height: 44px;
+            background: #2c2c2e;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .action-text {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #2c2c2e;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .section-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* REQUEST CARDS */
+        .requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .request-card {
+            background: #1c1c1e;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #2c2c2e;
+        }
+
+        .request-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .request-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .request-info {
+            flex: 1;
+        }
+
+        .request-title {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .request-user {
+            font-size: 14px;
+            color: #8e8e93;
+        }
+
+        .request-category {
+            background: #2c2c2e;
+            color: #667eea;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .request-description {
+            color: #8e8e93;
+            font-size: 15px;
+            line-height: 1.4;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2c2c2e;
+        }
+
+        .request-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .request-time {
+            font-size: 13px;
+            color: #8e8e93;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #2c2c2e;
+            color: white;
+            border: 1px solid #38383a;
+        }
+
+        .btn-disabled {
+            background: #2c2c2e;
+            color: #636366;
+            cursor: not-allowed;
+        }
+
+        /* STATS SECTION */
+        .stats-section {
+            background: #1c1c1e;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #2c2c2e;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: #2c2c2e;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #667eea;
+        }
+
+        .stat-text {
+            font-size: 12px;
+            color: #8e8e93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1c1c1e;
+            border-top: 1px solid #2c2c2e;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 1000;
+            max-width: 430px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #8e8e93;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #1c1c1e;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid #2c2c2e;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #2c2c2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #8e8e93;
+            font-size: 24px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #2c2c2e;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* LOADING */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1c1e;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #2c2c2e;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8e8e93;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 430px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                max-width: 100%;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="time" id="currentTime">9:41</div>
+        <div style="display: flex; align-items: center; gap: 5px;">
+            <i class="fas fa-signal"></i>
+            <i class="fas fa-wifi"></i>
+            <i class="fas fa-battery-full"></i>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="logo-text">SkillSwap</div>
+            </div>
+            <div class="credits-badge">
+                <i class="fas fa-coins"></i>
+                <span id="creditsCount">10</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <h1 class="hero-title" id="welcomeTitle">Welcome back!</h1>
+                <p class="hero-subtitle">Ready to exchange skills today?</p>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    <span id="userAvatar">J</span>
+                    <div class="online-dot"></div>
+                </div>
+                <h2 class="profile-name" id="userName">John Doe</h2>
+                <p class="profile-skills" id="userSkills">Web Development, Design</p>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="helpsGiven">0</div>
+                        <div class="stat-label">Helps Given</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="userRating">5.0</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-button" onclick="loadRequests()">
+                    <div class="action-icon">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <div class="action-text">Browse</div>
+                </div>
+                <div class="action-button" onclick="openCreateModal()">
+                    <div class="action-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div class="action-text">Ask Help</div>
+                </div>
+                <div class="action-button" onclick="showCommunity()">
+                    <div class="action-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="action-text">Community</div>
+                </div>
+            </div>
+
+            <!-- Recent Requests -->
+            <div class="section-header">
+                <h3 class="section-title">Recent Requests</h3>
+                <a href="#" class="section-link" onclick="showAllRequests()">See All</a>
+            </div>
+
+            <div class="requests-list" id="requestsList">
+                <!-- Requests will be loaded here -->
+            </div>
+
+            <!-- Community Stats -->
+            <div class="section-header">
+                <h3 class="section-title">Community Stats</h3>
+            </div>
+
+            <div class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalMembers">1</div>
+                        <div class="stat-text">Members</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="totalExchanges">0</div>
+                        <div class="stat-text">Exchanges</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="activeToday">1</div>
+                        <div class="stat-text">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <i class="fas fa-home nav-icon"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showExplore()">
+                <i class="fas fa-search nav-icon"></i>
+                <span>Explore</span>
+            </a>
+            <a href="#" class="nav-item" onclick="openCreateModal()">
+                <i class="fas fa-plus-circle nav-icon"></i>
+                <span>Create</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showMessages()">
+                <i class="fas fa-comment nav-icon"></i>
+                <span>Messages</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showProfile()">
+                <i class="fas fa-user nav-icon"></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Create Request Modal -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Create Request</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="requestForm">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600;">Title</label>
+                        <input type="text" id="requestTitle" placeholder="What do you need help with?" style="width: 100%; padding: 14px; background: #2c2c2e; border: 1px solid #38383a; border-radius: 12px; color: white; font-size: 16px;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600;">Category</label>
+                        <select id="requestCategory" style="width: 100%; padding: 14px; background: #2c2c2e; border: 1px solid #38383a; border-radius: 12px; color: white; font-size: 16px;">
+                            <option value="">Select category</option>
+                            <option value="Programming">Programming</option>
+                            <option value="Design">Design</option>
+                            <option value="Music">Music</option>
+                            <option value="Fitness">Fitness</option>
+                            <option value="Cooking">Cooking</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600;">Description</label>
+                        <textarea id="requestDescription" placeholder="Describe what you need help with..." rows="4" style="width: 100%; padding: 14px; background: #2c2c2e; border: 1px solid #38383a; border-radius: 12px; color: white; font-size: 16px; resize: none;"></textarea>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()" style="flex: 1;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="flex: 2;">Create Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offer Help Modal -->
+    <div class="modal-overlay" id="offerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Offer Help</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="offerRequestDetails"></div>
+                <div style="margin-top: 20px;">
+                    <label style="display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600;">Your Message</label>
+                    <textarea id="offerMessage" placeholder="How can you help?" rows="3" style="width: 100%; padding: 14px; background: #2c2c2e; border: 1px solid #38383a; border-radius: 12px; color: white; font-size: 16px; resize: none;"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitOffer()" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-handshake"></i>
+                    Send Offer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentRequestId = null;
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        setInterval(updateTime, 60000);
+        updateTime();
+
+        // Toast function
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icon = type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'check-circle';
+            toast.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.classList.remove('active');
+            });
+        }
+
+        // Check authentication
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/current-user');
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.user;
+                    updateUserUI();
+                    loadStats();
+                    loadRequests();
+                    return true;
+                }
+                window.location.href = '/';
+                return false;
+            } catch (error) {
+                console.error('Auth error:', error);
+                window.location.href = '/';
+                return false;
+            }
+        }
+
+        // Update user UI
+        function updateUserUI() {
+            if (!currentUser) return;
+            
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('creditsCount').textContent = currentUser.credits;
+            document.getElementById('helpsGiven').textContent = currentUser.helps_given || 0;
+            document.getElementById('userRating').textContent = currentUser.rating?.toFixed(1) || '5.0';
+            document.getElementById('welcomeTitle').textContent = `Welcome, ${currentUser.username.split(' ')[0]}!`;
+            
+            if (currentUser.skills && currentUser.skills.length > 0) {
+                document.getElementById('userSkills').textContent = currentUser.skills.join(', ');
+            }
+        }
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('totalMembers').textContent = stats.total_members;
+                    document.getElementById('totalExchanges').textContent = stats.skill_exchanges;
+                    document.getElementById('activeToday').textContent = stats.active_today;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Load requests
+        async function loadRequests() {
+            try {
+                const response = await fetch('/api/requests');
+                const container = document.getElementById('requestsList');
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const requests = data.requests.slice(0, 3);
+                    
+                    if (requests.length === 0) {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-icon">📝</div>
+                                <div class="empty-title">No requests yet</div>
+                                <p>Be the first to ask for help!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    container.innerHTML = requests.map(request => `
+                        <div class="request-card">
+                            <div class="request-header">
+                                <div class="request-avatar">${request.created_by?.charAt(0).toUpperCase() || '?'}</div>
+                                <div class="request-info">
+                                    <div class="request-title">${request.title}</div>
+                                    <div class="request-user">@${request.created_by}</div>
+                                </div>
+                                <div class="request-category">${request.category}</div>
+                            </div>
+                            <div class="request-description">${request.description}</div>
+                            <div class="request-footer">
+                                <div class="request-time">${formatTime(request.created_at)}</div>
+                                ${request.is_creator ? 
+                                    '<button class="btn btn-disabled" disabled>Your Request</button>' :
+                                    request.already_offered ?
+                                    '<button class="btn btn-disabled" disabled>Offered</button>' :
+                                    `<button class="btn btn-primary" onclick="openOfferModal('${request.id}')">Offer Help</button>`
+                                }
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                showToast('Failed to load requests', 'error');
+            }
+        }
+
+        // Format time
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+            return `${Math.floor(diffMins / 1440)}d ago`;
+        }
+
+        // Open create modal
+        function openCreateModal() {
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+            openModal('createModal');
+        }
+
+        // Open offer modal
+        function openOfferModal(requestId) {
+            currentRequestId = requestId;
+            openModal('offerModal');
+        }
+
+        // Create request
+        document.getElementById('requestForm').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('requestTitle').value.trim();
+            const category = document.getElementById('requestCategory').value;
+            const description = document.getElementById('requestDescription').value.trim();
+            
+            if (!title || !category || !description) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, category, description })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast('Request created successfully!');
+                    closeModal();
+                    loadRequests();
+                    loadStats();
+                    if (currentUser) {
+                        currentUser.credits--;
+                        updateUserUI();
+                    }
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to create request', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        };
+
+        // Submit offer
+        async function submitOffer() {
+            if (!currentRequestId) return;
+            
+            const message = document.getElementById('offerMessage').value.trim();
+            
+            try {
+                const response = await fetch(`/api/requests/${currentRequestId}/offer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                
+                if (response.ok) {
+                    showToast('Offer sent successfully!');
+                    closeModal();
+                    loadRequests();
+                    if (currentUser) {
+                        currentUser.helps_given = (currentUser.helps_given || 0) + 1;
+                        updateUserUI();
+                    }
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Failed to send offer', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        // Navigation functions
+        function showExplore() { showToast('Explore page coming soon!', 'info'); }
+        function showMessages() { showToast('Messages coming soon!', 'info'); }
+        function showProfile() { showToast('Profile page coming soon!', 'info'); }
+        function showCommunity() { showToast('Community page coming soon!', 'info'); }
+        function showAllRequests() { showToast('All requests page coming soon!', 'info'); }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', checkAuth);
+        
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.onclick = (e) => {
+                if (e.target === overlay) closeModal();
+            };
+        });
+    </script>
+</body>
+</html>
